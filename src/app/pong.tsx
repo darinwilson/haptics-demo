@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Presets } from 'react-native-pulsar';
 
 const BALL = 16;
 const PADDLE_W = 96;
@@ -45,6 +46,12 @@ function launchVelocity() {
   };
 }
 
+/**
+ * A rudimentary pong game - no scoring, endless retries
+ *
+ * Haptic calls will have no effect if the global haptics switch is
+ * turned off
+ */
 export default function PongScreen() {
   const theme = useTheme();
 
@@ -136,9 +143,8 @@ export default function PongScreen() {
       hitWall = true;
     }
     if (hitWall) {
-      // HAPTIC SEAM: wall bounce -> light impact.
-      // Runs on the UI thread; cross over with scheduleOnRN(playWallBounce)
-      // (react-native-worklets) or runOnJS.
+      // HAPTICS: light tap against wall
+      Presets.flick();
     }
 
     // --- Paddle hit --------------------------------------------------------
@@ -160,9 +166,8 @@ export default function PongScreen() {
       // Nudge fully clear so the next frame cannot re-trigger the same hit.
       y = paddleTop - BALL - NUDGE;
 
-      // HAPTIC SEAM: paddle hit -> medium impact.
-      // Runs on the UI thread; cross over with scheduleOnRN(playPaddleHit)
-      // (react-native-worklets) or runOnJS.
+      // HAPTICS: stronger hit against paddle
+      Presets.push();
     }
 
     // --- Miss --------------------------------------------------------------
@@ -173,9 +178,8 @@ export default function PongScreen() {
       vx = launch.vx;
       vy = launch.vy;
 
-      // HAPTIC SEAM: miss -> error notification.
-      // Runs on the UI thread; cross over with scheduleOnRN(playMiss)
-      // (react-native-worklets) or runOnJS.
+      // HAPTICS: miss -> error notification.
+      Presets.anvil();
     }
 
     ballX.value = x;
@@ -213,7 +217,6 @@ export default function PongScreen() {
     </Screen>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,

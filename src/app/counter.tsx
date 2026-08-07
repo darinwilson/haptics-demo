@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import { Presets } from 'react-native-pulsar';
 
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -7,25 +8,34 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 
 /**
- * The classic counter demo. Three deliberate, separate actions — increment,
- * decrement, reset — each a natural home for a different haptic later.
+ * Ye olde counter demo; uses separate haptic feels for each action
+ *
+ * Haptic calls will have no effect if the global haptics switch is
+ * turned off
  */
 export default function CounterScreen() {
   const [count, setCount] = useState<number>(0);
 
-  // Haptic seam: increment (light impact), plus a milestone pulse every 10.
+  // HAPTICS: medium impact, plus a little boost for each increment of 10
   function incrementCount() {
     const next = count + 1;
+    if (next % 10 === 0) {
+      Presets.System.impactHeavy();
+    } else {
+      Presets.System.impactMedium();
+    }
     setCount(next);
   }
 
-  // Haptic seam: decrement (lighter than increment).
+  // HAPTICS: lighter impact for decrementing
   function decrementCount() {
+    Presets.System.impactLight();
     setCount(count - 1);
   }
 
-  // Haptic seam: reset (heavier — it throws work away).
+  // HAPTICS: something more dramatic for reset
   function resetCount() {
+    Presets.afterglow();
     setCount(0);
   }
 

@@ -10,12 +10,16 @@ import { useHaptics } from '@/state/haptics';
  * place on every screen in the app.
  */
 export function HapticsToggle() {
-  const { enabled, setEnabled } = useHaptics();
+  const { hapticsEnabled, setHapticsEnabled } = useHaptics();
 
   return (
     <ThemedView type="backgroundElement" style={styles.row}>
       <ThemedText>Enable Haptics</ThemedText>
-      <Switch value={enabled} onValueChange={setEnabled} accessibilityLabel="Enable Haptics" />
+      <Switch
+        value={hapticsEnabled}
+        onValueChange={setHapticsEnabled}
+        accessibilityLabel="Enable Haptics"
+      />
     </ThemedView>
   );
 }

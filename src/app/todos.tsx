@@ -14,7 +14,14 @@ import { ThemedView } from '@/components/themed-view';
 import { TodoRow, type Todo } from '@/components/todo-row';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Presets } from 'react-native-pulsar';
 
+/**
+ * YATL (yet another todo list)
+ *
+ * Haptic calls will have no effect if the global haptics switch is
+ * turned off
+ */
 export default function TodosScreen() {
   const theme = useTheme();
   const [draft, setDraft] = useState('');
@@ -23,7 +30,6 @@ export default function TodosScreen() {
 
   const canAdd = draft.trim().length > 0;
 
-  /** Haptic seam: add (light). */
   const handleAdd = () => {
     const text = draft.trim();
     if (!text) return;
@@ -31,23 +37,27 @@ export default function TodosScreen() {
     const id = String(nextId.current++);
     setTodos((current) => [...current, { id, text, done: false }]);
     setDraft('');
+
+    // HAPTICS: a light touch here
+    Presets.peck();
   };
 
   const setDone = (id: string, done: boolean) => {
     setTodos((current) => current.map((todo) => (todo.id === id ? { ...todo, done } : todo)));
   };
 
-  /** Haptic seam: toggle-complete (success — the marquee case). */
+  // HAPTICS: use the system success pattern
   const handleComplete = (todo: Todo) => {
     setDone(todo.id, true);
+    Presets.System.notificationSuccess();
   };
 
-  /** Haptic seam: toggle-incomplete (light). */
+  // HAPTICS: something a little heavier for toggle off
   const handleIncomplete = (todo: Todo) => {
     setDone(todo.id, false);
+    Presets.throb();
   };
 
-  /** Routes to the two directions so each keeps its own feedback. */
   const handleToggle = (todo: Todo) => {
     if (todo.done) {
       handleIncomplete(todo);
@@ -56,9 +66,10 @@ export default function TodosScreen() {
     }
   };
 
-  /** Haptic seam: delete (warning). */
+  // HAPTICS: something to whisk the task away
   const handleDelete = (todo: Todo) => {
     setTodos((current) => current.filter((item) => item.id !== todo.id));
+    Presets.wobble();
   };
 
   return (
