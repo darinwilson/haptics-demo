@@ -18,7 +18,9 @@ export default function RootLayout() {
         <HapticsProvider>
           <AnimatedSplashOverlay />
           <Stack>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
+            {/* `title` is unused by the hidden header, but names the back button
+                on every screen pushed from here. */}
+            <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
             <Stack.Screen name="counter" options={{ title: 'Counter' }} />
             <Stack.Screen name="todos" options={{ title: 'Todo List' }} />
             <Stack.Screen name="pong" options={{ title: 'Pong' }} />

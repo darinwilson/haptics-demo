@@ -8,16 +8,16 @@ identifies its **haptic seams** so the later layer drops in without refactoring.
 
 ## 1. Key decisions
 
-| Decision | Choice | Rationale |
-|---|---|---|
-| Navigation | Replace `NativeTabs` with `Stack` | Home → 3 mini apps is a drill-down, not peers. Gives free back buttons. |
-| Template content | Delete freely | Confirmed: the scaffold is all `create-expo-app` boilerplate and can be tossed. |
-| Global toggle state | React Context in `src/state/haptics.tsx` | "Effect should be global"; no dependency needed. |
-| Toggle placement | Shared `<Screen>` wrapper renders it | Guarantees identical placement on all 4 screens; one file to change later. |
-| Persistence | **In-memory, defaults to `false`** | Confirmed: starts off on every app load. |
-| Platforms | **iOS + Android only** | Confirmed. Write no web-specific code and do not spend effort verifying web. |
-| Pong engine | Reanimated `useFrameCallback` + shared values, on the UI thread | Already installed. 60fps without JS-thread jank — critical, since laggy animation would confound the haptics lesson. |
-| Headers | Home: custom in-content title. Mini apps: native stack header | User asked for a "Haptics Demo" header on home specifically. |
+| Decision            | Choice                                                          | Rationale                                                                                                            |
+| ------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Navigation          | Replace `NativeTabs` with `Stack`                               | Home → 3 mini apps is a drill-down, not peers. Gives free back buttons.                                              |
+| Template content    | Delete freely                                                   | Confirmed: the scaffold is all `create-expo-app` boilerplate and can be tossed.                                      |
+| Global toggle state | React Context in `src/state/haptics.tsx`                        | "Effect should be global"; no dependency needed.                                                                     |
+| Toggle placement    | Shared `<Screen>` wrapper renders it                            | Guarantees identical placement on all 4 screens; one file to change later.                                           |
+| Persistence         | **In-memory, defaults to `false`**                              | Confirmed: starts off on every app load.                                                                             |
+| Platforms           | **iOS + Android only**                                          | Confirmed. Write no web-specific code and do not spend effort verifying web.                                         |
+| Pong engine         | Reanimated `useFrameCallback` + shared values, on the UI thread | Already installed. 60fps without JS-thread jank — critical, since laggy animation would confound the haptics lesson. |
+| Headers             | Home: custom in-content title. Mini apps: native stack header   | User asked for a "Haptics Demo" header on home specifically.                                                         |
 
 **Verified against installed versions:** expo-router 57.0.11 (`Stack` still exported
 from `expo-router`), reanimated 4.5.1 (`useFrameCallback` exported),
@@ -90,6 +90,7 @@ Routes (typed routes are on, so these are checked at compile time):
 `/` · `/counter` · `/todos` · `/pong`
 
 **Conventions all chunks follow** (match existing code):
+
 - Import via `@/` alias. `StyleSheet.create` at file bottom.
 - Use `ThemedText` / `ThemedView` and `Spacing` / `useTheme()` — no hardcoded colors.
 - Do **not** apply `BottomTabInset` padding; there is no tab bar anymore.
@@ -100,7 +101,7 @@ Routes (typed routes are on, so these are checked at compile time):
 
 ## 4. Chunks
 
-### Chunk 1 — Foundation & navigation shell  ⚠️ blocks everything
+### Chunk 1 — Foundation & navigation shell ⚠️ blocks everything
 
 **Owns:** `src/state/haptics.tsx`, `src/components/screen.tsx`,
 `src/components/haptics-toggle.tsx`, `src/app/_layout.tsx`, `src/app/index.tsx`,
@@ -108,6 +109,7 @@ Routes (typed routes are on, so these are checked at compile time):
 `src/app/explore.tsx`, `src/components/app-tabs.{tsx,web.tsx}`
 
 **Tasks**
+
 1. Implement the three contracts in §3.
 2. Rewrite `_layout.tsx`, preserving `ThemeProvider` + `AnimatedSplashOverlay`:
    `GestureHandlerRootView (flex:1)` → `ThemeProvider` → `HapticsProvider` → `Stack`.
@@ -119,6 +121,7 @@ Routes (typed routes are on, so these are checked at compile time):
    text label. This unblocks chunks 2–5 to run in parallel.
 
 **Acceptance**
+
 - All 4 routes reachable; back nav works.
 - Toggle renders identically at the top of all 4 screens.
 - **State is global:** flip it on `/counter`, navigate to `/todos`, still on.
@@ -176,7 +179,7 @@ toggle-incomplete (light), delete (warning).
 
 ---
 
-### Chunk 5 — Pong  🔺 highest risk, assign to a strong agent
+### Chunk 5 — Pong 🔺 highest risk, assign to a strong agent
 
 **Owns:** `src/app/pong.tsx` (+ `src/components/pong/` if it grows)
 
@@ -195,6 +198,7 @@ Render:        useAnimatedStyle -> transform: [{ translateX }, { translateY }]
 ```
 
 Frame step (worklet):
+
 1. `dt = frame.timeSincePreviousFrame ?? 16` — clamp to ~32ms to survive stalls.
 2. Integrate: `ballX += velX * dt`, `ballY += velY * dt`. **Velocity is px/ms**,
    so motion is frame-rate independent (do not use per-frame deltas).
@@ -209,6 +213,7 @@ Frame step (worklet):
 Suggested constants: `BALL 16`, `PADDLE_W 96`, `PADDLE_H 14`, speed ~`0.35 px/ms`.
 
 **Pitfalls**
+
 - Guard the loop until `width`/`height` are non-zero (first frame is 0×0).
 - React Compiler is **enabled** — don't read/write shared values during render;
   keep all mutation inside the worklet or gesture callbacks.
