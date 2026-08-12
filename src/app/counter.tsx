@@ -16,15 +16,10 @@ import { Spacing } from '@/constants/theme';
 export default function CounterScreen() {
   const [count, setCount] = useState<number>(0);
 
-  // HAPTICS: medium impact, plus a little boost for each increment of 10
+  // HAPTICS: medium impact for incrementing
   function incrementCount() {
-    const next = count + 1;
-    if (next % 10 === 0) {
-      Presets.System.impactHeavy();
-    } else {
-      Presets.System.impactMedium();
-    }
-    setCount(next);
+    Presets.System.impactMedium();
+    setCount(count + 1);
   }
 
   // HAPTICS: lighter impact for decrementing
