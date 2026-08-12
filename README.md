@@ -3,6 +3,8 @@
 A demo app showing how haptic feedback changes the feel of common UI
 interactions. This was written to accompany the blog post at [TBD]
 
+Search for `HAPTICS:` in the source to find the haptic calls.
+
 A global **Enable Haptics** switch sits at the top of every screen,
 so you can flip it mid-interaction and feel the difference immediately.
 
